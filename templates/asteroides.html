@@ -1,0 +1,30 @@
+{% if asteroides|length == 0 %}
+    <div class="alert alert-info">Não localizamos nenhuma informação</div>
+{% else %}
+    <div class="table table-responsive">
+        <table class="table table-hover">
+            <thead class="table-secondary">
+                <tr>
+                    <td>Nome</td>
+                    <td>Diametro Min.</td>
+                    <td>Diametro Máx.</td>
+                    <td>Perigoso</td>
+                    <td>Data da Aproximação</td>
+                    <td>Corpo Orbitado</td>
+                </tr>
+            </thead>
+            <tbody class="table-group-divider">
+                {% for asteroide in asteroides %}
+                    <tr>
+                        <td>{{ asteroide.get('nome')}}</td>
+                        <td>{{ asteroide.get('diametro_min')}}</td>
+                        <td>{{ asteroide.get('diametro_max')}}</td>
+                        <td>{{ asteroide.get('perigoso')}}</td>
+                        <td>{{ asteroide.get('dt_aproximacao')}}</td>
+                        <td>{{ asteroide.get('corpo_orbitado')}}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}

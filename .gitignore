@@ -1,0 +1,6 @@
+venv/*
+relatorios/*
+!venv/.gitkeep
+!relatorios/.gitkeep
+.env
+__pycache__
