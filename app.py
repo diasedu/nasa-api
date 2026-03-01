@@ -1,6 +1,10 @@
 from flask import render_template, Flask, send_file
-import pandas as pd
 from src.servicos.nasa import Nasa
+from dotenv import load_dotenv
+import pandas as pd
+import datetime
+
+load_dotenv()
 
 app = Flask(__name__)
 
@@ -11,15 +15,25 @@ def index():
 @app.route('/asteroides', methods=['GET'])
 def consultar_asteroides():
     n          = Nasa()
-    asteroides = n.obter_asteroides()
+    dt_atual = datetime.datetime.now()
+    dt_inicio = dt_atual.strftime('%Y-%m-%d')
+    dt_fim    = dt_inicio
+    asteroides = n.obter_asteroides(dt_inicio=dt_inicio, dt_fim=dt_fim)
     asteroides_formatados = formatar_asteroides(asteroides)
+    perigosos = sum(1 for asteroide in asteroides_formatados if asteroide.get('perigoso'))
+    mais_proximo = min(asteroides_formatados, key=lambda a: a.get('distancia'))
 
-    return render_template('asteroides.html', asteroides=asteroides_formatados)
+    asteroide_mais_proximo = mais_proximo.get('nome')
+
+    return render_template('asteroides.html', asteroides=asteroides_formatados, perigosos=perigosos, asteroide_mais_proximo=asteroide_mais_proximo)
 
 @app.route('/exportarAsteroides', methods=['GET'])
 def exportar_asteroides():
     n          = Nasa()
-    asteroides = n.obter_asteroides()
+    dt_atual   = datetime.datetime.now()
+    dt_inicio  = dt_atual.strftime('%Y-%m-%d')
+    dt_fim     = dt_inicio
+    asteroides = n.obter_asteroides(dt_inicio=dt_inicio, dt_fim=dt_fim)
     asteroides_formatados = formatar_asteroides(asteroides)
     criar_excel(asteroides_formatados)
 
@@ -51,8 +65,8 @@ def formatar_asteroides(dados):
 
             aproximacao = asteroide['close_approach_data'][0]
 
-            potencialmente_perigoso = asteroide['is_potentially_hazardous_asteroid']
-            perigoso = 'Sim' if potencialmente_perigoso else 'Não'
+            perigoso  = asteroide['is_potentially_hazardous_asteroid']
+            distancia = float(aproximacao['miss_distance']['kilometers'])
 
             objeto_formatado = {
                 'nome': asteroide['name'],
@@ -64,7 +78,7 @@ def formatar_asteroides(dados):
                 'diametro_max': diametro_max,
                 'dt_aproximacao': aproximacao['close_approach_date_full'],
                 'corpo_orbitado': aproximacao['orbiting_body'],
-                'distancia': float(aproximacao['miss_distance']['kilometers']),
+                'distancia': distancia,
                 'velocidade': float(aproximacao['relative_velocity']['kilometers_per_hour'])
             }
 

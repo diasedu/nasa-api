@@ -1,16 +1,43 @@
 {% if asteroides|length == 0 %}
     <div class="alert alert-info">Não localizamos nenhuma informação</div>
 {% else %}
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted"><i class="bi bi-globe"></i> Total Detectados</h6>
+                    <h3 id="totalAsteroids">{{ asteroides|length }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted"><i class="bi bi-radioactive"></i> Potencialmente Perigosos</h6>
+                    <h3 id="dangerousAsteroids">{{ perigosos }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted"><i class="bi bi-rocket-takeoff-fill"></i> Menor Distância (km)</h6>
+                    <h3 id="closestDistance">{{ asteroide_mais_proximo }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="table table-responsive">
         <table class="table table-hover">
-            <thead class="table-secondary">
+            <thead class="table-dark">
                 <tr>
-                    <td>Nome</td>
-                    <td>Diametro Min.</td>
-                    <td>Diametro Máx.</td>
-                    <td>Perigoso</td>
-                    <td>Data da Aproximação</td>
-                    <td>Corpo Orbitado</td>
+                    <th scope="col">Nome</th>
+                    <th scope="col">Diametro Min.</th>
+                    <th scope="col">Diametro Máx.</th>
+                    <th scope="col">Perigoso</th>
+                    <th scope="col">Data da Aproximação</th>
+                    <th scope="col">Corpo Orbitado</th>
+                    <th scope="col">Distancia da Terra</th>
                 </tr>
             </thead>
             <tbody class="table-group-divider">
@@ -19,9 +46,17 @@
                         <td>{{ asteroide.get('nome')}}</td>
                         <td>{{ asteroide.get('diametro_min')}}</td>
                         <td>{{ asteroide.get('diametro_max')}}</td>
-                        <td>{{ asteroide.get('perigoso')}}</td>
+                        <td>
+                            {% if asteroide.get('perigoso') %}
+                                <span class="badge bg-danger">Sim</span>
+
+                            {% else %}
+                                <span class="badge bg-success">Não</span>
+                            {% endif %}
+                        </td>
                         <td>{{ asteroide.get('dt_aproximacao')}}</td>
                         <td>{{ asteroide.get('corpo_orbitado')}}</td>
+                        <td>{{ asteroide.get('distancia') }} KM</td>
                     </tr>
                 {% endfor %}
             </tbody>
